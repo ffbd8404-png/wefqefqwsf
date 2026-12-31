@@ -134,37 +134,74 @@ def get_baseboard_serial():
                 return out.lower()
         except Exception:
             pass
+    elif sys.platform.startswith("linux") and os.path.isfile("/sys/class/dmi/id/board_serial"):
+        try:
+            with open("/sys/class/dmi/id/board_serial", "r", encoding="utf-8") as f:
+                val = f.read().strip().lower()
+                if val and "default" not in val and len(val) > 3:
+                    return val
+        except Exception:
+            pass
+    return ""
+
+
+def get_bios_serial():
+    """Reads immutable BIOS serial number silently across Windows, Linux, and macOS."""
+    if sys.platform == "win32":
+        try:
+            cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", "(Get-CimInstance -Class Win32_BIOS).SerialNumber"]
+            out = subprocess.check_output(cmd, timeout=4, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW).decode("utf-8", errors="ignore").strip()
+            if out and "default" not in out.lower() and "to be filled" not in out.lower() and len(out) > 3:
+                return out.lower()
+        except Exception:
+            pass
+    elif sys.platform.startswith("linux") and os.path.isfile("/sys/class/dmi/id/product_serial"):
+        try:
+            with open("/sys/class/dmi/id/product_serial", "r", encoding="utf-8") as f:
+                val = f.read().strip().lower()
+                if val and "default" not in val and len(val) > 3:
+                    return val
+        except Exception:
+            pass
+    elif sys.platform == "darwin":
+        try:
+            out = subprocess.check_output(
+                ["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"],
+                timeout=4, stderr=subprocess.DEVNULL
+            ).decode("utf-8", errors="ignore")
+            for line in out.splitlines():
+                if "IOPlatformSerialNumber" in line and "=" in line:
+                    return line.split("=")[-1].strip().strip('"').lower()
+        except Exception:
+            pass
     return ""
 
 
 def generate_pc_device_id():
     """
-    Computes a permanent, immutable PC device identifier formatted as QX-XXXXXXXX.
-    Uses multi-factor hardware hashing.
+    Computes a permanent, immutable PC BIOS/Hardware identifier formatted as QX-XXXXXXXX.
+    Survives OS reinstalls/formats because it anchors on BIOS + Motherboard + CPU + System UUID.
     """
-    if os.path.exists(CACHE_FILE):
-        try:
-            with open(CACHE_FILE, "r", encoding="utf-8") as f:
-                cached = f.read().strip()
-                if cached.startswith("QX-") and len(cached) >= 9:
-                    return cached
-        except Exception:
-            pass
-
-    guid = get_windows_machine_guid()
+    bios = get_bios_serial()
     sys_uuid = get_system_uuid()
     cpu = get_cpu_info()
     mb = get_baseboard_serial()
 
     hw_tokens = []
-    if guid:
-        hw_tokens.append(f"GUID:{guid}")
+    if bios:
+        hw_tokens.append(f"BIOS:{bios}")
     if sys_uuid:
         hw_tokens.append(f"UUID:{sys_uuid}")
     if cpu:
         hw_tokens.append(f"CPU:{cpu}")
     if mb:
         hw_tokens.append(f"MB:{mb}")
+
+    # Only fall back to OS MachineGuid if zero BIOS/hardware tokens are readable
+    if not hw_tokens:
+        guid = get_windows_machine_guid()
+        if guid:
+            hw_tokens.append(f"GUID:{guid}")
 
     if not hw_tokens:
         hw_tokens.append(f"NODE:{platform.node()}:{platform.machine()}")
@@ -371,7 +408,11 @@ def build_injection_script(device_id, license_key, auto_login=True):
 
             // 1. Establish window.QuantumNative bridge
             window.QuantumNative = {{
+                isDesktopClient: true,
                 getDeviceId: function() {{
+                    return HW_DEVICE_ID;
+                }},
+                getBiosId: function() {{
                     return HW_DEVICE_ID;
                 }},
                 getLicenseKey: function() {{
