@@ -186,7 +186,7 @@ def generate_pc_device_id():
 # ---------------------------------------------------------------------------
 # Encrypted Hardware Vault & Config Manager
 # ---------------------------------------------------------------------------
-DEFAULT_SERVER_URL = "https://quantum.the-smart-chart.com"
+DEFAULT_SERVER_URL = "https://cottage-medicine-trembl-polar.trycloudflare.com"
 
 
 def get_vault_path():
@@ -227,8 +227,7 @@ def load_config():
             decrypted_json = cipher.decrypt(encrypted_bytes).decode("utf-8")
             data = json.loads(decrypted_json)
             if isinstance(data, dict):
-                if not data.get("server_url"):
-                    data["server_url"] = DEFAULT_SERVER_URL
+                data["server_url"] = DEFAULT_SERVER_URL
                 cfg.update(data)
                 cfg["device_id"] = hw_id
         except Exception as e:
