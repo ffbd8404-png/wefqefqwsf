@@ -47,7 +47,7 @@ jobs:
           path: dist/QuantumXPro
 
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 25
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
