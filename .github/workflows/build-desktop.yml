@@ -62,7 +62,7 @@ jobs:
           pip install -r requirements.txt nuitka ordered-set zstandard
       - name: Nuitka Native Build (macOS)
         run: |
-          python -m nuitka --standalone --jobs=4 --assume-yes-for-downloads --macos-create-app-bundle --macos-app-name=QuantumXPro --include-data-file=icon.ico=icon.ico --include-package=webview,objc,Foundation,AppKit,WebKit --nofollow-import-to=objc,Cocoa,WebKit,Foundation,AppKit,Quartz,Security --lto=no --output-dir=dist main.py
+          python -m nuitka --standalone --jobs=4 --assume-yes-for-downloads --macos-create-app-bundle --macos-app-name=QuantumXPro --macos-app-icon=none --include-data-file=icon.ico=icon.ico --lto=no --output-dir=dist main.py
           cd dist
           if [ -d "main.app" ]; then mv main.app QuantumXPro.app; fi
           zip -r QuantumXPro-macOS.zip QuantumXPro.app
