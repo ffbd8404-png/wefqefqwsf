@@ -177,6 +177,28 @@ def get_bios_serial():
     return ""
 
 
+def generate_legacy_pc_id():
+    """Previous MachineGuid-first PC ID so existing bound Windows/Linux/macOS keys always match."""
+    guid = get_windows_machine_guid()
+    sys_uuid = get_system_uuid()
+    cpu = get_cpu_info()
+    mb = get_baseboard_serial()
+    hw_tokens = []
+    if guid:
+        hw_tokens.append(f"GUID:{guid}")
+    if sys_uuid:
+        hw_tokens.append(f"UUID:{sys_uuid}")
+    if cpu:
+        hw_tokens.append(f"CPU:{cpu}")
+    if mb:
+        hw_tokens.append(f"MB:{mb}")
+    if not hw_tokens:
+        hw_tokens.append(f"NODE:{platform.node()}:{platform.machine()}")
+    combined = "|".join(hw_tokens)
+    h = hashlib.sha256(combined.encode("utf-8")).hexdigest()[:8].upper()
+    return f"QX-{h}"
+
+
 def generate_pc_device_id():
     """
     Computes a permanent, immutable PC BIOS/Hardware identifier formatted as QX-XXXXXXXX.
@@ -392,8 +414,9 @@ class QuantumNativeBridge:
 # ---------------------------------------------------------------------------
 # JavaScript Injection Payload
 # ---------------------------------------------------------------------------
-def build_injection_script(device_id, license_key, auto_login=True):
+def build_injection_script(device_id, license_key, auto_login=True, legacy_id=""):
     safe_dev_id = json.dumps(device_id)
+    safe_legacy_id = json.dumps(legacy_id or device_id)
     safe_lic_key = json.dumps(license_key or "")
     safe_auto_login = "true" if auto_login else "false"
 
@@ -401,6 +424,7 @@ def build_injection_script(device_id, license_key, auto_login=True):
     (function() {{
         try {{
             const HW_DEVICE_ID = {safe_dev_id};
+            const LEGACY_DEVICE_ID = {safe_legacy_id};
             const SAVED_KEY = {safe_lic_key};
             const AUTO_LOGIN = {safe_auto_login};
 
@@ -414,6 +438,9 @@ def build_injection_script(device_id, license_key, auto_login=True):
                 }},
                 getBiosId: function() {{
                     return HW_DEVICE_ID;
+                }},
+                getLegacyDeviceId: function() {{
+                    return LEGACY_DEVICE_ID;
                 }},
                 getLicenseKey: function() {{
                     return SAVED_KEY;
@@ -561,7 +588,8 @@ def main():
     print("=" * 65)
 
     bridge = QuantumNativeBridge(config)
-    injection_code = build_injection_script(device_id, license_key, auto_login)
+    legacy_id = generate_legacy_pc_id()
+    injection_code = build_injection_script(device_id, license_key, auto_login, legacy_id)
 
     APP_TITLE = "QUANTUM X PRO — V2"
 
@@ -612,10 +640,13 @@ def main():
     window.events.closed += on_closed
 
     try:
-        webview.start(gui="edgechromium", icon=icon_path, debug=False)
+        if sys.platform == "win32":
+            webview.start(gui="edgechromium", icon=icon_path, debug=False)
+        else:
+            webview.start(debug=False)
     except Exception as e:
         print(f"[WEBVIEW] Fallback: {e}")
-        webview.start(icon=icon_path, debug=False)
+        webview.start(debug=False)
     finally:
         os._exit(0)
 
