@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.hw_id_cache
+.hardware_id_cache
+*.log
