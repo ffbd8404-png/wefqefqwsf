@@ -344,7 +344,7 @@ def create_desktop_shortcut_if_needed():
         if not os.path.exists(desktop_dir):
             return
 
-        shortcut_file = os.path.join(desktop_dir, "QuantumX Ultimate.lnk")
+        shortcut_file = os.path.join(desktop_dir, "Quantum X Ultimate.lnk")
         if not os.path.exists(shortcut_file):
             exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__)
             work_dir = os.path.dirname(exe_path)
@@ -592,7 +592,7 @@ def main():
     legacy_id = generate_legacy_pc_id()
     injection_code = build_injection_script(device_id, license_key, auto_login, legacy_id)
 
-    APP_TITLE = "QUANTUM X ULTIMATE"
+    APP_TITLE = "Quantum X Ultimate"
 
     # Set explicit Windows AppUserModelID so Taskbar always uses our custom icon
     if sys.platform == "win32":

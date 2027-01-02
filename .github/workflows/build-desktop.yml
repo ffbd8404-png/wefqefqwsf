@@ -62,10 +62,10 @@ jobs:
           pip install -r requirements.txt nuitka ordered-set zstandard
       - name: Nuitka Native Build (macOS)
         run: |
-          python -m nuitka --standalone --jobs=4 --assume-yes-for-downloads --macos-create-app-bundle --macos-app-name="QuantumX Ultimate" --macos-app-icon=none --include-data-file=icon.ico=icon.ico --lto=no --output-dir=dist main.py
+          python -m nuitka --standalone --jobs=4 --assume-yes-for-downloads --macos-create-app-bundle --macos-app-name="Quantum X Ultimate" --macos-app-icon=none --include-data-file=icon.ico=icon.ico --lto=no --output-dir=dist main.py
           cd dist
-          if [ -d "main.app" ]; then mv main.app "QuantumX Ultimate.app"; fi
-          zip -r QuantumXUltimate-macOS.zip "QuantumX Ultimate.app"
+          if [ -d "main.app" ]; then mv main.app "Quantum X Ultimate.app"; fi
+          zip -r QuantumXUltimate-macOS.zip "Quantum X Ultimate.app"
       - uses: actions/upload-artifact@v4
         with:
           name: QuantumXUltimate-macOS
