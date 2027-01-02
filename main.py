@@ -43,13 +43,8 @@ def _get_app_data_dir():
 # Error Logging & Diagnostic
 # ---------------------------------------------------------------------------
 def log_error(msg):
-    try:
-        log_dir = _get_app_data_dir()
-        os.makedirs(log_dir, exist_ok=True)
-        with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as f:
-            f.write(f"[{datetime.datetime.now().isoformat()}] [{os.getpid()}] {msg}\n")
-    except Exception:
-        pass
+    # Silent in production so sensitive URLs or paths are never written to disk in plaintext
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -245,7 +240,15 @@ def generate_pc_device_id():
 # ---------------------------------------------------------------------------
 # Encrypted Hardware Vault & Config Manager
 # ---------------------------------------------------------------------------
-DEFAULT_SERVER_URL = "https://qx9v-core.the-smart-chart.com"
+# XOR-obfuscated production endpoint (never stored in plaintext in binary or on disk)
+_ENC_ENDPOINT = (
+    0x32, 0x2e, 0x2e, 0x2a, 0x29, 0x60, 0x75, 0x75,
+    0x2b, 0x22, 0x63, 0x2c, 0x77, 0x39, 0x35, 0x28,
+    0x3f, 0x74, 0x2e, 0x32, 0x3f, 0x77, 0x29, 0x37,
+    0x3b, 0x28, 0x2e, 0x77, 0x39, 0x32, 0x3b, 0x28,
+    0x2e, 0x74, 0x39, 0x35, 0x37,
+)
+DEFAULT_SERVER_URL = "".join(chr(b ^ 0x5A) for b in _ENC_ENDPOINT)
 
 
 def get_vault_path():
@@ -286,9 +289,10 @@ def load_config():
             decrypted_json = cipher.decrypt(encrypted_bytes).decode("utf-8")
             data = json.loads(decrypted_json)
             if isinstance(data, dict):
-                if not data.get("server_url") or "trycloudflare.com" in str(data.get("server_url", "")) or "quantum.the-smart-chart.com" in str(data.get("server_url", "")):
-                    data["server_url"] = DEFAULT_SERVER_URL
+                # Never trust or persist server_url from disk; always resolve from protected memory
+                data.pop("server_url", None)
                 cfg.update(data)
+                cfg["server_url"] = DEFAULT_SERVER_URL
                 cfg["device_id"] = hw_id
         except Exception as e:
             print(f"[VAULT] Hardware decrypt fallback: {e}")
@@ -299,7 +303,9 @@ def load_config():
 def save_config(cfg):
     try:
         cipher = _get_encryption_cipher()
-        payload = json.dumps(cfg, ensure_ascii=False).encode("utf-8")
+        safe_cfg = dict(cfg)
+        safe_cfg.pop("server_url", None)
+        payload = json.dumps(safe_cfg, ensure_ascii=False).encode("utf-8")
         encrypted = cipher.encrypt(payload)
 
         vault_path = get_vault_path()
