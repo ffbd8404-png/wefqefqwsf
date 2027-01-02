@@ -344,7 +344,7 @@ def create_desktop_shortcut_if_needed():
         if not os.path.exists(desktop_dir):
             return
 
-        shortcut_file = os.path.join(desktop_dir, "QuantumXPro.lnk")
+        shortcut_file = os.path.join(desktop_dir, "QuantumX Ultimate.lnk")
         if not os.path.exists(shortcut_file):
             exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__)
             work_dir = os.path.dirname(exe_path)
@@ -355,7 +355,7 @@ def create_desktop_shortcut_if_needed():
                 f"$s.TargetPath = '{exe_path}'; "
                 f"$s.WorkingDirectory = '{work_dir}'; "
                 f"$s.IconLocation = '{exe_path},0'; "
-                f"$s.Description = 'QUANTUM X PRO — V2'; "
+                f"$s.Description = 'QUANTUM X ULTIMATE'; "
                 f"$s.Save()"
             ]
             flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
@@ -581,7 +581,7 @@ def main():
     auto_login = config.get("auto_login", True)
 
     print("=" * 65)
-    print("  QUANTUM X PRO — NATIVE DESKTOP PC CLIENT")
+    print("  QUANTUM X ULTIMATE — NATIVE DESKTOP PC CLIENT")
     print("=" * 65)
     print(f"  [+] Target URL         : {target_url}")
     print(f"  [+] Hardware Device ID : {device_id}")
@@ -592,13 +592,13 @@ def main():
     legacy_id = generate_legacy_pc_id()
     injection_code = build_injection_script(device_id, license_key, auto_login, legacy_id)
 
-    APP_TITLE = "QUANTUM X PRO — V2"
+    APP_TITLE = "QUANTUM X ULTIMATE"
 
     # Set explicit Windows AppUserModelID so Taskbar always uses our custom icon
     if sys.platform == "win32":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("QuantumXPro.Desktop.V2")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("QuantumXUltimate.Desktop")
         except Exception:
             pass
 

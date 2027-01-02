@@ -1,4 +1,4 @@
-name: Build Quantum X Pro Desktop (Nuitka Native Win / Linux / macOS)
+name: Build QuantumX Ultimate Desktop (Nuitka Native Win / Linux / macOS)
 
 on:
   push:
@@ -19,11 +19,11 @@ jobs:
           pip install -r requirements.txt nuitka ordered-set zstandard
       - name: Nuitka Native Build (Windows)
         run: |
-          python -m nuitka --standalone --onefile --jobs=4 --assume-yes-for-downloads --windows-console-mode=disable --windows-icon-from-ico=icon.ico --include-data-file=icon.ico=icon.ico --follow-imports --lto=no --output-dir=dist --output-filename=QuantumXPro.exe main.py
+          python -m nuitka --standalone --onefile --jobs=4 --assume-yes-for-downloads --windows-console-mode=disable --windows-icon-from-ico=icon.ico --include-data-file=icon.ico=icon.ico --follow-imports --lto=no --output-dir=dist --output-filename=QuantumXUltimate.exe main.py
       - uses: actions/upload-artifact@v4
         with:
-          name: QuantumXPro-Windows-Nuitka
-          path: dist/QuantumXPro.exe
+          name: QuantumXUltimate-Windows
+          path: dist/QuantumXUltimate.exe
 
   build-linux:
     runs-on: ubuntu-22.04
@@ -40,11 +40,11 @@ jobs:
           pip install -r requirements.txt nuitka ordered-set zstandard "PyGObject==3.50.0"
       - name: Nuitka Native Build (Linux - Old & Low-RAM Compatible)
         run: |
-          python -m nuitka --standalone --onefile --jobs=4 --assume-yes-for-downloads --include-data-file=icon.ico=icon.ico --follow-imports --lto=no --output-dir=dist --output-filename=QuantumXPro main.py
+          python -m nuitka --standalone --onefile --jobs=4 --assume-yes-for-downloads --include-data-file=icon.ico=icon.ico --follow-imports --lto=no --output-dir=dist --output-filename=QuantumXUltimate main.py
       - uses: actions/upload-artifact@v4
         with:
-          name: QuantumXPro-Linux-Nuitka
-          path: dist/QuantumXPro
+          name: QuantumXUltimate-Linux
+          path: dist/QuantumXUltimate
 
   build-macos:
     runs-on: macos-latest
@@ -62,11 +62,11 @@ jobs:
           pip install -r requirements.txt nuitka ordered-set zstandard
       - name: Nuitka Native Build (macOS)
         run: |
-          python -m nuitka --standalone --jobs=4 --assume-yes-for-downloads --macos-create-app-bundle --macos-app-name=QuantumXPro --macos-app-icon=none --include-data-file=icon.ico=icon.ico --lto=no --output-dir=dist main.py
+          python -m nuitka --standalone --jobs=4 --assume-yes-for-downloads --macos-create-app-bundle --macos-app-name="QuantumX Ultimate" --macos-app-icon=none --include-data-file=icon.ico=icon.ico --lto=no --output-dir=dist main.py
           cd dist
-          if [ -d "main.app" ]; then mv main.app QuantumXPro.app; fi
-          zip -r QuantumXPro-macOS.zip QuantumXPro.app
+          if [ -d "main.app" ]; then mv main.app "QuantumX Ultimate.app"; fi
+          zip -r QuantumXUltimate-macOS.zip "QuantumX Ultimate.app"
       - uses: actions/upload-artifact@v4
         with:
-          name: QuantumXPro-macOS-Nuitka
-          path: dist/QuantumXPro-macOS.zip
+          name: QuantumXUltimate-macOS
+          path: dist/QuantumXUltimate-macOS.zip
